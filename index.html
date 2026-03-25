@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaMask Content Design Guide</title>
+<style>
+  :root {
+    --orange: #F6851B;
+    --orange-light: #FEF3E7;
+    --orange-dark: #D97706;
+    --dark: #141618;
+    --mid: #3B4046;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --bg: #F9FAFB;
+    --white: #FFFFFF;
+    --green: #059669;
+    --green-light: #D1FAE5;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+    --yellow: #D97706;
+    --yellow-light: #FEF3C7;
+    --blue: #2563EB;
+    --blue-light: #DBEAFE;
+    --sidebar-w: 220px;
+    --radius: 8px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: var(--dark); background: var(--bg); display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo .fox { font-size: 22px; }
+  .sidebar-logo .title { font-size: 12px; font-weight: 600; color: var(--orange); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 4px; }
+  .sidebar-logo .sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .sidebar-search {
+    padding: 12px 12px 8px;
+  }
+  .sidebar-search input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+  .sidebar-search input::placeholder { color: rgba(255,255,255,0.35); }
+  .sidebar-search input:focus { border-color: var(--orange); }
+  .sidebar-nav { padding: 4px 0; flex: 1; }
+  .nav-group-label {
+    padding: 14px 16px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: rgba(246,133,27,0.12); color: var(--orange); border-left-color: var(--orange); }
+  .nav-item .icon { font-size: 15px; width: 18px; text-align: center; }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 40px 48px; max-width: 960px; }
+  .section.active { display: block; }
+  .section-header { margin-bottom: 32px; }
+  .section-header h1 { font-size: 26px; font-weight: 700; color: var(--dark); }
+  .section-header p { color: var(--muted); margin-top: 6px; font-size: 14px; line-height: 1.6; }
+
+  /* ── SEARCH RESULTS ── */
+  #searchResults { display: none; padding: 40px 48px; max-width: 960px; }
+  #searchResults.active { display: block; }
+  .search-result-group { margin-bottom: 32px; }
+  .search-result-group h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .search-hit { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s; }
+  .search-hit:hover { border-color: var(--orange); }
+  .search-hit .hit-title { font-weight: 600; font-size: 14px; color: var(--dark); }
+  .search-hit .hit-body { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  mark { background: var(--orange-light); color: var(--orange-dark); border-radius: 2px; padding: 0 2px; }
+  .no-results { color: var(--muted); padding: 24px 0; font-size: 15px; }
+
+  /* ── CARDS (style rules) ── */
+  .rule-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .rule-card-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .rule-card-header:hover { background: var(--bg); }
+  .rule-card-header h3 { font-size: 15px; font-weight: 600; color: var(--dark); }
+  .rule-card-header .toggle { color: var(--muted); font-size: 18px; transition: transform 0.2s; }
+  .rule-card-header.open .toggle { transform: rotate(180deg); }
+  .rule-card-body { display: none; padding: 0 20px 20px; border-top: 1px solid var(--border); }
+  .rule-card-body.open { display: block; }
+  .rule-card-body p { color: var(--mid); line-height: 1.7; margin-top: 14px; font-size: 14px; }
+  .rule-card-body p + p { margin-top: 10px; }
+  .rule-card-body code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 12px; }
+  .tip {
+    background: var(--orange-light);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--orange-dark);
+  }
+
+  /* ── DO / DON'T EXAMPLES ── */
+  .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .ex-do, .ex-dont {
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .ex-do { background: var(--green-light); border: 1px solid #A7F3D0; }
+  .ex-dont { background: var(--red-light); border: 1px solid #FECACA; }
+  .ex-label { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .ex-do .ex-label { color: var(--green); }
+  .ex-dont .ex-label { color: var(--red); }
+  .ex-do .ex-text { color: #065F46; line-height: 1.5; }
+  .ex-dont .ex-text { color: #7F1D1D; line-height: 1.5; }
+
+  /* ── TONE CARDS ── */
+  .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .tone-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .tone-card h4 { font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+  .tone-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .tone-card .tone-tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 10px; }
+  .tone-everyday .tone-tag { background: var(--blue-light); color: var(--blue); }
+  .tone-error .tone-tag { background: var(--yellow-light); color: var(--yellow); }
+  .tone-warning .tone-tag { background: var(--red-light); color: var(--red); }
+  .tone-update .tone-tag { background: var(--green-light); color: var(--green); }
+
+  /* ── VOICE PILLARS ── */
+  .voice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .voice-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .voice-card .voice-icon { font-size: 22px; margin-bottom: 10px; }
+  .voice-card h3 { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .voice-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── TERMINOLOGY ── */
+  .term-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .term-card .term-word { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .term-card .term-def { font-size: 14px; color: var(--mid); line-height: 1.7; margin-top: 8px; }
+  .term-card .term-prefer { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--green); }
+  .term-card .term-avoid { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--red); }
+  .term-card .term-tip { margin-top: 10px; }
+  .term-filter-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .term-filter-bar input { flex: 1; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; outline: none; background: var(--white); }
+  .term-filter-bar input:focus { border-color: var(--orange); }
+
+  /* ── PRINCIPLES ── */
+  .principles-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .principle-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .principle-card .p-icon { font-size: 24px; margin-bottom: 10px; }
+  .principle-card h3 { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .principle-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── HOME QUICK LINKS ── */
+  .home-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 32px; }
+  .home-link { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; display: flex; align-items: flex-start; gap: 14px; }
+  .home-link:hover { border-color: var(--orange); box-shadow: var(--shadow); }
+  .home-link .hl-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .home-link .hl-label { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .home-link .hl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .home-badge { display: inline-block; background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+
+  /* ── STRING LIBRARY (migrated) ── */
+  .lib-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .lib-search { flex: 1; min-width: 200px; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; outline: none; background: var(--white); }
+  .lib-search:focus { border-color: var(--orange); }
+  .lib-select { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; background: var(--white); outline: none; cursor: pointer; }
+  .lib-select:focus { border-color: var(--orange); }
+  .btn { padding: 8px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-outline { background: transparent; color: var(--dark); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); opacity: 1; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .lib-stats { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .strings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .string-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+  .string-card:hover { border-color: var(--orange); box-shadow: var(--shadow); }
+  .string-card .sc-string { font-size: 17px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .string-card .sc-cat { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .string-card .sc-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .string-card .sc-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-approved { background: var(--green-light); color: var(--green); }
+  .badge-draft { background: var(--yellow-light); color: var(--yellow); }
+  .badge-deprecated { background: #F3F4F6; color: var(--muted); text-decoration: line-through; }
+  .copy-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 13px; padding: 2px 6px; border-radius: 4px; }
+  .copy-btn:hover { color: var(--orange); background: var(--orange-light); }
+  .strings-list { display: flex; flex-direction: column; gap: 8px; }
+  .string-row { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color 0.15s; }
+  .string-row:hover { border-color: var(--orange); }
+  .string-row .sr-string { font-weight: 600; font-size: 14px; min-width: 160px; color: var(--dark); }
+  .string-row .sr-cat { font-size: 12px; color: var(--muted); min-width: 140px; }
+  .string-row .sr-desc { font-size: 12px; color: var(--muted); flex: 1; }
+  .view-toggle { display: flex; gap: 4px; }
+  .view-btn { padding: 6px 10px; border: 1px solid var(--border); background: var(--white); border-radius: 6px; cursor: pointer; font-size: 14px; color: var(--muted); }
+  .view-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+  /* ── MODALS ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 12px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+  .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-size: 17px; font-weight: 700; }
+  .modal-close { background: none; border: none; cursor: pointer; font-size: 20px; color: var(--muted); line-height: 1; padding: 0 4px; }
+  .modal-close:hover { color: var(--dark); }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--mid); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: inherit; outline: none; background: var(--white);
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--orange); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Detail modal */
+  .detail-string { font-size: 28px; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+  .detail-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .detail-section { margin-bottom: 16px; }
+  .detail-section h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+  .detail-section p { font-size: 14px; color: var(--mid); line-height: 1.7; }
+  .tags-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px; font-size: 12px; color: var(--muted); }
+  .avoid-tag { background: var(--red-light); border-color: #FECACA; color: var(--red); }
+  .detail-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+  /* ── TOAST ── */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 999; }
+  #toast.show { opacity: 1; }
+
+  /* ── DIVIDER / MISC ── */
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .sub-section { margin-bottom: 32px; }
+  .sub-section h2 { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--orange); display: inline-block; }
+  .inline-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; vertical-align: middle; margin-left: 6px; }
+
+  @media (max-width: 700px) {
+    .voice-grid, .tone-grid, .examples-grid, .principles-grid, .home-links { grid-template-columns: 1fr; }
+    .section, #searchResults { padding: 24px 20px; }
+    #sidebar { width: 180px; min-width: 180px; }
+    #main { margin-left: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ SIDEBAR ══════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="fox">🦊</div>
+    <div class="title">Content Design</div>
+    <div class="sub">MetaMask Style Guide</div>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" id="globalSearch" placeholder="Search everything… (/)" autocomplete="off">
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-group-label">Guide</div>
+    <div class="nav-item active" data-section="home"><span class="icon">🏠</span> Home</div>
+    <div class="nav-item" data-section="voice"><span class="icon">📣</span> Voice &amp; Tone</div>
+    <div class="nav-item" data-section="grammar"><span class="icon">✍️</span> Grammar &amp; Style</div>
+    <div class="nav-item" data-section="terminology"><span class="icon">🕳</span> Terminology</div>
+    <div class="nav-group-label">Library</div>
+    <div class="nav-item" data-section="strings"><span class="icon">📚</span> String Library</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════ MAIN ══════════════════════════════════════ -->
+<main id="main">
+
+<!-- Search Results (shown when searching) -->
+<div id="searchResults">
+  <div class="section-header">
+    <h1>Search results for "<span id="searchQuery"></span>"</h1>
+  </div>
+  <div id="searchOutput"></div>
+</div>
+
+<!-- ── HOME ── -->
+<div class="section active" id="sec-home">
+  <div class="section-header">
+    <h1>MetaMask Content Design Guide</h1>
+    <p>A living reference for anyone writing UX content at MetaMask — designers, developers, and content designers. Want to propose a change? Ping Corey Janssen or <strong>#metamask-content-design</strong> in Slack.</p>
+  </div>
+
+  <div class="sub-section">
+    <h2>Our goals</h2>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="p-icon">🌐</div>
+        <h3>Empower everyone</h3>
+        <p>MetaMask is built to democratize the decentralized web. Write for everyone — from crypto newbies to power users. Sometimes that means deviating from web3 norms, and that's okay.</p>
+      </div>
+      <div class="principle-card">
+        <div class="p-icon">🔒</div>
+        <h3>Security through simplicity</h3>
+        <p>We don't play on emotions to increase engagement. Crypto can be a rollercoaster; our writing should preserve users' sanity while empowering them. MetaMask is a tool, not a slot machine.</p>
+      </div>
+      <div class="principle-card">
+        <div class="p-icon">✨</div>
+        <h3>Build trust through consistency</h3>
+        <p>Consistent, thoughtful copy builds trust and maintains the MetaMask brand. We constantly examine what's best for users and rework our content as needed.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-section">
+    <h2>Quick navigation</h2>
+    <div class="home-links">
+      <div class="home-link" data-goto="voice">
+        <div class="hl-icon">📣</div>
+        <div>
+          <div class="hl-label">Voice &amp; Tone</div>
+          <div class="hl-sub">How we sound and how we adapt to context — everyday tasks, errors, warnings, announcements.</div>
+        </div>
+      </div>
+      <div class="home-link" data-goto="grammar">
+        <div class="hl-icon">✍️</div>
+        <div>
+          <div class="hl-label">Grammar &amp; Style</div>
+          <div class="hl-sub">Active voice, capitalization, punctuation, dates, numbers, spelling, and more.</div>
+        </div>
+      </div>
+      <div class="home-link" data-goto="terminology">
+        <div class="hl-icon">🕳</div>
+        <div>
+          <div class="hl-label">Terminology</div>
+          <div class="hl-sub">Approved terms, definitions, and guidance — account vs wallet, network fee, Snaps, and more.</div>
+        </div>
+      </div>
+      <div class="home-link" data-goto="strings">
+        <div class="hl-icon">📚</div>
+        <div>
+          <div class="hl-label">String Library</div>
+          <div class="hl-sub">Approved UI copy — searchable, filterable, and exportable for engineering handoff.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── VOICE & TONE ── -->
+<div class="section" id="sec-voice">
+  <div class="section-header">
+    <h1>Voice &amp; Tone</h1>
+    <p>Voice is a reflection of who we are — we should always sound like MetaMask. Tone adapts to context.</p>
+  </div>
+
+  <div class="sub-section">
+    <h2>Voice</h2>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:14px;">Our voice is <strong>clear, concise, consistent — and always human.</strong></p>
+    <div class="voice-grid">
+      <div class="voice-card">
+        <div class="voice-icon">🎯</div>
+        <h3>Be clear</h3>
+        <p>When labeling buttons or actions, use descriptive action verbs instead of vague phrases. Users should never have to wonder what a button does.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Save</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">Complete</div></div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-icon">✂️</div>
+        <h3>Be concise</h3>
+        <p>Every word on the screen should serve a purpose. Use short, simple words. Make every word earn its place.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Next</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">Take me to the next page</div></div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-icon">🔄</div>
+        <h3>Be consistent</h3>
+        <p>Identify synonyms and eliminate them. Each important object and action should have a single word to represent it. Inconsistency can blur the line between authentic MetaMask and a phishing replica.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Send / Send / Send</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">Export / Transfer / Send</div></div>
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="voice-icon">🙋</div>
+        <h3>Be human</h3>
+        <p>MetaMask is the gateway to the decentralized web — for everyone, every background. Remember there's a person on the other end of everything we write.</p>
+        <div class="tip">💡 Read your copy aloud. If it's awkward to say, it's probably awkward to read.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-section">
+    <h2>Tone</h2>
+    <p style="color:var(--muted);margin-bottom:20px;font-size:14px;">Consider the user's state of mind. The closer the user is to a potentially stressful outcome, the more our writing should adapt. No one wants a pithy line when they're just trying to remember their password.</p>
+    <div class="tone-grid">
+      <div class="tone-card tone-everyday">
+        <div class="tone-tag">Everyday tasks</div>
+        <h4>Direct &amp; invisible</h4>
+        <p>When everything's working, give users what they need without getting in the way. Be direct and use language that doesn't cause mental friction.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Turn on camera access</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">Let MetaMask access your camera!</div></div>
+        </div>
+      </div>
+      <div class="tone-card tone-error">
+        <div class="tone-tag">Simple errors</div>
+        <h4>Informative &amp; calm</h4>
+        <p>Give the user enough info to understand how to recover. Avoid jargon, numbers, and scary words. Keep blame to a minimum. Focus on next steps.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Incorrect password. Please try again.</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">You entered an invalid password. Forbidden. 404 error.</div></div>
+        </div>
+      </div>
+      <div class="tone-card tone-warning">
+        <div class="tone-tag">Warnings &amp; danger</div>
+        <h4>Clear &amp; educational</h4>
+        <p>Be clear and descriptive while laying out inherent risks. Don't aim to scare — help users understand potential consequences when they're in a sketchy situation.</p>
+        <div class="tip" style="margin-top:12px;">💡 Never blame or shame the user.</div>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">You're granting access to all the NFTs on this contract. The party on the other end can transfer NFTs from your wallet at any time until you revoke this approval. Proceed with caution.</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">By clicking approve, you are granting access... Be sure you know what you're doing.</div></div>
+        </div>
+      </div>
+      <div class="tone-card tone-update">
+        <div class="tone-tag">New features &amp; updates</div>
+        <h4>Brief &amp; educational</h4>
+        <p>Keep it brief. Users aren't always excited about updates. Educate and explain: what it is, what it's for, what to expect. Don't hype.</p>
+        <div class="examples-grid" style="margin-top:12px;">
+          <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">Kovan will no longer be on our default test network list. You can always add it as a custom network.</div></div>
+          <div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">Heads up, test network users! We're making changes... no worries.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GRAMMAR & STYLE ── -->
+<div class="section" id="sec-grammar">
+  <div class="section-header">
+    <h1>Grammar &amp; Style</h1>
+    <p>Our technical writing standards. When in doubt, default to these rules.</p>
+  </div>
+  <div id="grammarRules"></div>
+</div>
+
+<!-- ── TERMINOLOGY ── -->
+<div class="section" id="sec-terminology">
+  <div class="section-header">
+    <h1>Terminology</h1>
+    <p>Approved terms and how to use them. This list is constantly updated as our standards evolve.</p>
+  </div>
+  <div class="term-filter-bar">
+    <input type="text" id="termSearch" placeholder="Search terms…" autocomplete="off">
+    <button class="btn btn-primary" id="addTermBtn">+ Add term</button>
+  </div>
+  <div class="lib-stats" id="termStats"></div>
+  <div id="termList"></div>
+</div>
+
+<!-- ── STRING LIBRARY ── -->
+<div class="section" id="sec-strings">
+  <div class="section-header">
+    <h1>String Library</h1>
+    <p>Approved UI copy — the exact strings that appear in the product. Add, edit, and export for engineering handoff.</p>
+  </div>
+  <div class="lib-toolbar">
+    <input type="text" class="lib-search" id="libSearch" placeholder="Search strings, tags, keys… (/)">
+    <select class="lib-select" id="libCat"><option value="all">All categories</option></select>
+    <select class="lib-select" id="libStatus">
+      <option value="all">All statuses</option>
+      <option value="approved">Approved</option>
+      <option value="draft">Draft</option>
+      <option value="deprecated">Deprecated</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-btn active" id="viewGrid" title="Grid">⊞</button>
+      <button class="view-btn" id="viewList" title="List">≡</button>
+    </div>
+    <button class="btn btn-primary" id="addStringBtn">+ Add string</button>
+    <button class="btn btn-outline" id="importBtn">Import JSON</button>
+    <button class="btn btn-outline" id="exportBtn">Export JSON</button>
+    <input type="file" id="fileInput" accept=".json" style="display:none">
+  </div>
+  <div class="lib-stats" id="libStats"></div>
+  <div id="libCards"></div>
+</div>
+
+</main><!-- /main -->
+
+<!-- ══════════════════════════════════════ MODALS ══════════════════════════════════════ -->
+
+<!-- Add/Edit String -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="formTitle">Add string</h2>
+      <button class="modal-close" id="formClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>String *</label>
+          <input type="text" id="fString" placeholder="e.g. Got it">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="fCategory"></select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="fStatus">
+            <option value="approved">Approved</option>
+            <option value="draft">Draft</option>
+            <option value="deprecated">Deprecated</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description — when to use this string</label>
+        <textarea id="fDescription" placeholder="Describe when and how to use this string…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Context — where it appears in the product</label>
+        <input type="text" id="fContext" placeholder="e.g. Transaction modals, onboarding flows">
+      </div>
+      <div class="form-group">
+        <label>Eng key</label>
+        <input type="text" id="fEngKey" placeholder="e.g. cta.confirm">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tags</label>
+          <input type="text" id="fTags" placeholder="button, cta, error (comma-separated)">
+        </div>
+        <div class="form-group">
+          <label>Avoid instead of</label>
+          <input type="text" id="fAvoid" placeholder="OK, Submit, Done (comma-separated)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Examples</label>
+        <input type="text" id="fExamples" placeholder="Got it!, Got it (comma-separated)">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Approved by</label>
+          <input type="text" id="fApprovedBy" placeholder="Content Design">
+        </div>
+        <div class="form-group">
+          <label>Approved date</label>
+          <input type="date" id="fApprovedDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes / decision rationale</label>
+        <textarea id="fNotes" placeholder="Why was this decision made? Any context for future editors…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Replaced by (if deprecated)</label>
+        <input type="text" id="fReplacedBy" placeholder="ID or string of replacement">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="formCancel">Cancel</button>
+      <button class="btn btn-primary" id="formSave">Save string</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail View -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailCat" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)"></h2>
+      <button class="modal-close" id="detailClose">&times;</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter"></div>
+  </div>
+</div>
+
+<!-- Term Form Modal -->
+<div class="modal-overlay" id="termModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="termFormTitle">Add term</h2>
+      <button class="modal-close" id="termFormClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Term *</label>
+        <input type="text" id="tTerm" placeholder="e.g. network fee">
+      </div>
+      <div class="form-group">
+        <label>Definition *</label>
+        <textarea id="tDefinition" placeholder="What does this term mean and how should it be used?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Use instead (preferred form)</label>
+        <input type="text" id="tPrefer" placeholder="e.g. network fee">
+      </div>
+      <div class="form-group">
+        <label>Avoid</label>
+        <input type="text" id="tAvoid" placeholder="e.g. gas fee, miner fee, tx fee">
+      </div>
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" id="tTags" placeholder="finance, terms, web3 (comma-separated)">
+        <div class="form-hint">Used for filtering and search.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="termFormCancel">Cancel</button>
+      <button class="btn btn-primary" id="termFormSave">Save term</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════ SCRIPT ══════════════════════════════════════ -->
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+
+const STORE = 'mm-string-lib-v1';
+const CATS = [
+  'CTAs & Buttons','Error Messages','Success Messages',
+  'Labels & Fields','Navigation','Tooltips & Help',
+  'Onboarding','Notifications','Empty States','Terms & Definitions'
+];
+
+const SEED_STRINGS = [
+  {
+    id:'seed-confirm', string:'Confirm', category:'CTAs & Buttons', status:'approved',
+    description:'Primary action label for confirming an important, often irreversible action. Use ONLY for true confirmation moments — not as a generic primary CTA.',
+    context:'Transaction confirmation modals, irreversible settings changes, high-stakes destructive actions',
+    engKey:'cta.confirm', tags:['button','cta','primary','transaction'],
+    avoid:['OK','Submit','Done','Yes','Accept'],
+    examples:['Confirm transaction','Confirm import'],
+    approvedBy:'Content Design', approvedDate:'2024-06-01',
+    notes:'Preferred over "OK" because it implies comprehension and intent. Only use for irreversible or high-stakes moments. For all other linear-flow CTAs, use "Continue", "Done", or a specific action verb. Never use "Confirm" for password entry steps, SRP review steps, or form progression.',
+    replacedBy:'', createdAt:'2024-06-01T00:00:00.000Z', updatedAt:'2024-06-01T00:00:00.000Z',
+  },
+  {
+    id:'seed-cancel', string:'Cancel', category:'CTAs & Buttons', status:'approved',
+    description:'Secondary action label that dismisses a modal or dialog and returns the user to where they were, without completing the action.',
+    context:'All modals and dialogs with a primary action, confirmation flows',
+    engKey:'cta.cancel', tags:['button','cta','secondary','dismiss'],
+    avoid:['Close','Go back','No','Nevermind','Exit'],
+    examples:['Cancel','Cancel transaction','Cancel import'],
+    approvedBy:'Content Design', approvedDate:'2024-06-01',
+    notes:'"Close" is reserved for informational modals where no action was taken. "Go back" is for navigation between screens, not dismissing a dialog. "No" and "Nevermind" are too casual.',
+    replacedBy:'', createdAt:'2024-06-01T00:00:00.000Z', updatedAt:'2024-06-01T00:00:00.000Z',
+  },
+  {
+    id:'seed-network-fee', string:'Network fee', category:'Terms & Definitions', status:'approved',
+    description:'The fee charged to process a transaction on a blockchain network. Use this label everywhere fees are displayed.',
+    context:'Transaction review screens, fee breakdowns, send/swap/bridge confirmation modals, activity detail views',
+    engKey:'transaction.network_fee', tags:['fee','transaction','network','label'],
+    avoid:['Gas fee','Gas costs','Miner fee','Tx fee','Transaction fee','Network cost'],
+    examples:['Network fee: $0.23','Estimated network fee','Network fee included'],
+    approvedBy:'Content Design', approvedDate:'2026-03-24',
+    notes:'Preferred over "Gas fee" — more user-friendly and chain-agnostic (works across Ethereum, L2s, and non-EVM chains). Sentence case: "Network fee", never "network fee" or "Network Fee" mid-sentence.',
+    replacedBy:'', createdAt:'2026-03-24T00:00:00.000Z', updatedAt:'2026-03-24T00:00:00.000Z',
+  },
+  {
+    id:'seed-gas-fee', string:'Gas fee', category:'Terms & Definitions', status:'deprecated',
+    description:'Formerly used to describe the network transaction fee. Replaced by "Network fee".',
+    context:'N/A — do not use',
+    engKey:'term.gasFee', tags:['deprecated','fee','ethereum'],
+    avoid:[], examples:[],
+    approvedBy:'Content Design', approvedDate:'2024-07-15',
+    notes:'Deprecated in favor of "Network fee", which is chain-agnostic and more user-friendly. Do not use in UI.',
+    replacedBy:'seed-network-fee', createdAt:'2024-07-15T00:00:00.000Z', updatedAt:'2026-03-24T00:00:00.000Z',
+  },
+  {
+    id:'seed-portfolio', string:'Portfolio', category:'Navigation', status:'approved',
+    description:'The main overview of a user\'s assets across all connected accounts and chains.',
+    context:'Bottom navigation, main screen header, onboarding',
+    engKey:'nav.portfolio', tags:['navigation','home','assets'],
+    avoid:['Wallet','Home','Dashboard','Assets','Overview'],
+    examples:['Portfolio','Your portfolio','Portfolio value'],
+    approvedBy:'Content Design', approvedDate:'2024-09-01',
+    notes:'"Wallet" tested poorly in user research — users confused it with the concept of a crypto wallet address. "Portfolio" better reflects the aggregated, cross-chain nature of the view. Supported by two rounds of usability testing (Sep 2024).',
+    replacedBy:'', createdAt:'2024-09-01T00:00:00.000Z', updatedAt:'2024-09-01T00:00:00.000Z',
+  },
+  {
+    id:'seed-send', string:'Send', category:'CTAs & Buttons', status:'approved',
+    description:'Core action for initiating a token transfer to another address. Used as a verb CTA and as a transaction type label.',
+    context:'Wallet quick actions, token detail screen, transaction history labels',
+    engKey:'bottom_tab_bar.send', tags:['button','cta','transfer','core'],
+    avoid:['Transfer','Submit transfer','Move funds'],
+    examples:['Send','Send ETH'],
+    approvedBy:'Content Design', approvedDate:'2024-06-01',
+    notes:'The final CTA on the send confirmation screen should be "Send" — not "Confirm". The action is specifically sending, and using "Confirm" here would be misleading per library guidance.',
+    replacedBy:'', createdAt:'2024-06-01T00:00:00.000Z', updatedAt:'2024-06-01T00:00:00.000Z',
+  },
+  {
+    id:'seed-something-went-wrong', string:'Something went wrong', category:'Error Messages', status:'approved',
+    description:'Generic error heading for unexpected failures where a more specific message is not available.',
+    context:'Network errors, unexpected API failures, catch-all error states',
+    engKey:'error.generic', tags:['error','heading','fallback'],
+    avoid:['An unexpected error occurred','Oops','Error','Oops, something went wrong'],
+    examples:['Something went wrong','Something went wrong. Please try again.'],
+    approvedBy:'Content Design', approvedDate:'2024-06-01',
+    notes:'Always pair with an explanatory body message and a recovery CTA ("Try again"). Never use "An unexpected error occurred" — it\'s passive and technical. "Oops" variants are too casual and inconsistent. Avoid emoji in error titles.',
+    replacedBy:'', createdAt:'2024-06-01T00:00:00.000Z', updatedAt:'2024-06-01T00:00:00.000Z',
+  },
+  {
+    id:'seed-srp', string:'Secret Recovery Phrase', category:'Terms & Definitions', status:'approved',
+    description:'The 12-word phrase that controls access to a MetaMask wallet. Always title-cased. Never abbreviated to SRP in the product.',
+    context:'Onboarding, backup flows, account recovery, security settings',
+    engKey:'term.secretRecoveryPhrase', tags:['security','term','onboarding','critical'],
+    avoid:['SRP','Seed phrase','Recovery phrase','Mnemonic','Private key'],
+    examples:['Your Secret Recovery Phrase','Back up your Secret Recovery Phrase','Never share your Secret Recovery Phrase'],
+    approvedBy:'Content Design', approvedDate:'2024-06-01',
+    notes:'Title case is a deliberate exception to our sentence-case rule — it signals critical importance. Never abbreviate to SRP in user-facing copy (legal and IP reasons). Always spell it out in full.',
+    replacedBy:'', createdAt:'2024-06-01T00:00:00.000Z', updatedAt:'2024-06-01T00:00:00.000Z',
+  },
+];
+
+// ── GRAMMAR RULES DATA ────────────────────────────────────────────────────────
+
+const GRAMMAR_RULES = [
+  {
+    id: 'active-voice',
+    title: 'Active voice',
+    body: `We use active voice, always. Structure sentences as: Subject (person/thing acting) → verb (the action) → object (receives the action). Active voice is clearer, shorter, and more direct.`,
+    examples: [['We\'re investigating the problem', 'The problem is being investigated']],
+  },
+  {
+    id: 'capitalization',
+    title: 'Capitalization',
+    body: `We use <strong>sentence case</strong> as our default — capitalize only the first word. Sentence case is more conversational and easier to scan than title case.<br><br>
+<strong>Use title case for:</strong>
+<ul style="margin:8px 0 0 18px;line-height:1.9;color:var(--mid)">
+  <li><strong>Special critical terms:</strong> Secret Recovery Phrase, Private Key</li>
+  <li><strong>Proper nouns:</strong> MetaMask, Dan Finlay, OpenSea, Snaps</li>
+  <li><strong>Abbreviations:</strong> NFT, API, DAO</li>
+  <li><strong>Page navigation references:</strong> Go to Settings &gt; Advanced</li>
+</ul><br>
+<strong>Use sentence case for everything else</strong> — titles, subtitles, menu items, feature names that aren't trademarked.`,
+    examples: [['Settings', 'SETTINGS'], ['Secret Recovery Phrase', 'secret recovery phrase']],
+    tip: 'Sentence case applies even to headers and CTAs. Don\'t title-case buttons.',
+  },
+  {
+    id: 'contractions',
+    title: 'Contractions',
+    body: `Use contractions when possible. They feel more human and make text more readable.`,
+    examples: [['We\'re here to help', 'We are here to help'], ['Don\'t worry, you can edit this later', 'Do not worry, you can edit this later']],
+    tip: 'Don\'t force a contraction if it doesn\'t sound right when read aloud.',
+  },
+  {
+    id: 'directional-language',
+    title: 'Directional language',
+    body: `Avoid directional language like <em>above, below, right, left, here</em>. It's confusing when read aloud by a screen reader, creates internationalization issues (right-to-left languages), and conflicts with mobile patterns.`,
+    examples: [['Go to Settings to manage your accounts', 'Click the button on the left'], ['Tap the icon below to get started', 'Tap the icon below']],
+  },
+  {
+    id: 'emoji',
+    title: 'Emoji',
+    body: `Use emoji <strong>sparingly</strong>. They're distracting in most cases, but can occasionally add delight to lower-impact moments like a "what's new" screen or push notification. Never use emoji in error messages, alerts, or anywhere a serious tone is expected.`,
+    examples: [['The Ethereum Merge is here! 🎉 (announcement)', 'Error! ⚠️ (error message)']],
+  },
+  {
+    id: 'internationalization',
+    title: 'Internationalization',
+    body: `MetaMask supports 26 languages. Before naming a new feature or committing to a term, check the ConsenSys Language Glossary to see how it displays in other languages. Watch for negative connotations across cultures. Avoid idioms, slang, or phrasing that is specific to American English cultural context.`,
+  },
+  {
+    id: 'numbers',
+    title: 'Numbers &amp; addresses',
+    body: `<strong>Address format:</strong> <code>0x0000...0000</code> — consistent across all platforms.<br><br>
+<strong>Amount abbreviations:</strong> Capitalize the letter after the amount. <code>$500K</code>, <code>$20M</code>, <code>$100B</code>. Never use lowercase: <code>$5k</code> implies distance (5k race), not currency.<br><br>
+<strong>Currency separators:</strong> Default to comma as decimal separator. Localization will adjust per region.`,
+    examples: [['$500K', '$500k'], ['0x0000...0000', '0x0000000000...']],
+  },
+  {
+    id: 'dates-times',
+    title: 'Dates &amp; times',
+    body: `<strong>Dates:</strong> Month Date at Time format. Never use ordinal numbers (1st, 25th). Use standard month abbreviations.<br><br>
+<strong>Times:</strong> Use numerals with a space before am/pm. Don't use 24-hour format — localization handles it.<br><br>
+<strong>Day abbreviations:</strong> Mon, Tue, Wed, Thu, Fri, Sat, Sun<br>
+<strong>Month abbreviations:</strong> Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec<br><br>
+<strong>Number ranges:</strong> Use a hyphen with no spaces — e.g. <code>1–20</code>.`,
+    examples: [['Jun 16 at 5:55 p.m.', '6/16 at 15:55'], ['1–20', '1 - 20']],
+  },
+  {
+    id: 'pov',
+    title: 'Point of view (POV)',
+    body: `Use <strong>first-person plural</strong> to refer to MetaMask (<em>we're working on it</em>). Always use <strong>second person</strong> when referring to the user (<em>you, your</em>). Never use first person singular for the user (<em>me, I, my</em>).`,
+    examples: [['Connect your accounts', 'Connect my accounts'], ['We\'re here to help', 'I need help']],
+  },
+  {
+    id: 'punctuation-ampersands',
+    title: 'Punctuation — Ampersands',
+    body: `Don't use <code>&amp;</code> when <em>and</em> will suffice. Never use <code>+</code> in lieu of either. Some screen readers announce <code>&amp;</code> as "ampersand," which isn't ideal for accessibility.`,
+    examples: [['Security and privacy', 'Security & privacy']],
+  },
+  {
+    id: 'punctuation-commas',
+    title: 'Punctuation — Commas &amp; Oxford comma',
+    body: `We use the serial comma (Oxford comma) in lists of three or more items to add clarity.`,
+    examples: [['Planes, trains, and automobiles', 'You, me and Dupree']],
+    tip: 'Never use a comma as ending punctuation for a line in a bullet list.',
+  },
+  {
+    id: 'punctuation-ellipses',
+    title: 'Punctuation — Ellipses',
+    body: `We use ellipses in address format abbreviations only (<code>0x0000...0000</code>). Avoid ellipses everywhere else — they insinuate an unfinished thought. The impulse to use an ellipsis can often be better directed towards UI animation (e.g. loading states).`,
+    examples: [['0x0000...0000 (address truncation)', 'Ooopppsss…loading…']],
+    tip: 'If truncation is happening (other than address format), revise your content. Brevity is the soul of good UX.',
+  },
+  {
+    id: 'punctuation-exclamation',
+    title: 'Punctuation — Exclamation points',
+    body: `Use sparingly, if at all. Save them for genuinely exciting moments — and even then, ask: is this exciting for you or for the user? <strong>Never use in error messages or alerts.</strong>`,
+    examples: [['The Ethereum Merge is here!', 'Error! Done! Complete!']],
+  },
+  {
+    id: 'punctuation-hyphens',
+    title: 'Punctuation — Hyphens &amp; dashes',
+    body: `<strong>Hyphen (-)</strong>: No spaces on either side. Use to link words into a single phrase or when two or more words modify another word. Most prefixes don't need hyphens.<br><br>
+<strong>Em dash (—)</strong>: No spaces on either side. Use to offset an aside. Use a true em dash, not a double hyphen (<code>--</code>). Mac shortcut: <kbd>Shift + Option + -</kbd><br><br>
+<strong>En dash (–)</strong>: No spaces on either side. Use for fixed number ranges. Mac shortcut: <kbd>Option + -</kbd>`,
+    examples: [['Two-hour session', 'Log-in to your account']],
+  },
+  {
+    id: 'punctuation-periods',
+    title: 'Punctuation — Periods',
+    body: `Use periods whenever you write a complete sentence. <strong>Never use periods in headers or menu items.</strong> Never double space after a period.`,
+    examples: [['Only enter a number you\'re comfortable spending. You can always increase it later.', 'Only enter a number you\'re comfortable spending (no period)']],
+  },
+  {
+    id: 'punctuation-question-marks',
+    title: 'Punctuation — Question marks',
+    body: `Avoid question marks wherever possible. Reword into affirmative statements. It's okay to use them if you don't know the result of the question. <strong>Never use question marks on buttons, toggles, or most CTAs.</strong>`,
+    examples: [['Don\'t see your token?', 'Done?']],
+  },
+  {
+    id: 'slang-jargon',
+    title: 'Slang &amp; jargon',
+    body: `Write in plain English. Keep words as human as possible. If you must use a technical term, briefly define it. As web3 evolves, so will what counts as jargon — gas, dapps, deprecation are all candidates. When in doubt, ask: would someone's parent understand this?`,
+  },
+  {
+    id: 'spelling',
+    title: 'Spelling',
+    body: `Use <strong>American English</strong> spelling for all in-product content. When in doubt, check Merriam-Webster.`,
+    examples: [['Canceled, Collectibles, License, Analyze, Customize', 'Cancelled, Collectables, Licence, Analyse, Customise']],
+    tip: 'This is the base language before localization. Localization will handle regional spelling differences.',
+  },
+];
+
+// ── TERMINOLOGY DATA ─────────────────────────────────────────────────────────
+
+const TERM_STORE = 'mm-term-lib-v1';
+
+const SEED_TERMS = [
+  {
+    term: 'account vs. wallet',
+    definition: 'A <strong>wallet</strong> is a tool or software for interacting with your account. MetaMask is a wallet. An <strong>account</strong> is a public-private key pair — it has an address. A MetaMask wallet is a tool that allows you to manage and access accounts. A single wallet might give access to several accounts.',
+    prefer: '',
+    avoid: 'Don\'t use "wallet" when you mean "account", and vice versa.',
+    tags: ['core','definitions'],
+  },
+  {
+    term: 'account Snaps',
+    definition: 'The correct term for Snaps that manage accounts.',
+    prefer: 'account Snaps',
+    avoid: 'Snap accounts, account management Snaps',
+    tags: ['snaps','products'],
+  },
+  {
+    term: 'airdrop',
+    definition: 'Token distributions done through MetaMask or with external partners. Users perform a qualifying action and are given a certain amount of token as a reward.',
+    prefer: 'airdrop',
+    avoid: '',
+    tags: ['defi','terms'],
+  },
+  {
+    term: 'back up (verb) / backup (noun)',
+    definition: 'Backing up suggests saving a copy that can be restored if needed. Use as a verb ("Back up your wallet") or noun ("create a backup").',
+    prefer: 'back up (verb), backup (noun)',
+    avoid: '',
+    tags: ['security','grammar'],
+  },
+  {
+    term: 'crypto / cryptocurrency',
+    definition: 'Use <strong>crypto</strong> instead of cryptocurrency — spelling it out is unnecessary, as "crypto" is generally understood. If you need to refer to cryptography, find a simpler way to describe it for non-technical audiences.',
+    prefer: 'crypto',
+    avoid: 'cryptocurrency (too long), cryptography (too technical for most contexts)',
+    tags: ['core','terms'],
+  },
+  {
+    term: 'dapps vs. sites',
+    definition: 'Typically use <strong>site</strong> over <strong>dapp</strong>. "Dapp" is jargon that can confuse general audiences. Default to "site" unless writing for a technical audience or when the decentralized nature is specifically relevant.',
+    prefer: 'site',
+    avoid: 'dApps, DApps, DAPPS, (d)Apps — only "dapps" (lowercase) is acceptable when needed',
+    tags: ['core','terms','web3'],
+  },
+  {
+    term: 'fiat / local currency',
+    definition: '"Fiat" has proven confusing for many users. Use <strong>local currency</strong> instead to convey the meaning in more human terms.',
+    prefer: 'local currency',
+    avoid: 'fiat',
+    tags: ['finance','terms'],
+  },
+  {
+    term: 'multichain',
+    definition: 'No hyphen needed — like multiverse, multiplication, multitude. Note: this is a very technical term; there may be a simpler way to explain the concept to users.',
+    prefer: 'multichain',
+    avoid: 'multi-chain',
+    tags: ['web3','terms'],
+  },
+  {
+    term: 'native vs. network currency',
+    definition: 'When referring to tokens created on a blockchain (ETH, BTC, SOL), use <strong>network currency</strong> instead of "native currency." We often refer to chains as networks in user-facing content, so this is a natural progression toward human-friendly language.',
+    prefer: 'network currency',
+    avoid: 'native currency',
+    tags: ['finance','terms','web3'],
+  },
+  {
+    term: 'network fee',
+    definition: 'The fee charged to process a transaction on a blockchain network. Use this instead of "gas fee" whenever possible — it\'s more beginner-friendly and chain-agnostic.',
+    prefer: 'network fee',
+    avoid: 'gas fee, miner fee, transaction fee, tx fee',
+    tags: ['finance','terms','approved'],
+  },
+  {
+    term: 'NFTs',
+    definition: 'No need to spell out "non-fungible tokens" — NFTs are increasingly part of common knowledge. Use the abbreviation directly.',
+    prefer: 'NFTs',
+    avoid: 'Non-fungible tokens (in most UI contexts)',
+    tags: ['terms','nft'],
+  },
+  {
+    term: 'partners / providers / payment methods',
+    definition: '<strong>Partners</strong> = those who are both providers and payment methods (PayPal, Coinbase). <strong>Providers</strong> = onramp services (Wyre, Transak, Moonpay, Sardine). <strong>Payment methods</strong> = bank transfers, debit/credit cards, Apple Pay.',
+    prefer: 'partners (for the broad category)',
+    avoid: '',
+    tags: ['business','terms'],
+  },
+  {
+    term: 'Perps',
+    definition: '<strong>Perps</strong> (capitalized) always signals the product (MetaMask Perps, Perps account). <strong>perps</strong> (lowercase) is used for generic explanation, or use "perpetual futures." When context is ambiguous, use the full product name.',
+    prefer: 'Perps (product), perps (generic)',
+    avoid: '',
+    tags: ['products','perps'],
+  },
+  {
+    term: 'Predictions',
+    definition: '<strong>Predictions</strong> (capitalized) always signals the product (MetaMask Predictions). <strong>predictions</strong> (lowercase) is for generic explanation or "prediction markets." When context is ambiguous, use the full product name.',
+    prefer: 'Predictions (product), predictions (generic)',
+    avoid: '',
+    tags: ['products'],
+  },
+  {
+    term: 'reset wallet',
+    definition: 'The preferred term for when a user removes their data from MetaMask. "Delete" and "erase" may appear in older artifacts, but we should consistently use "reset."',
+    prefer: 'reset wallet',
+    avoid: 'delete wallet, erase wallet',
+    tags: ['security','terms'],
+  },
+  {
+    term: 'Rewards',
+    definition: 'Three distinct uses: (1) <strong>MetaMask Rewards</strong> (capitalized) = the product/program. (2) <strong>rewards</strong> (lowercase) = what you receive by redeeming points. (3) <strong>rewards</strong> (lowercase) = staking/network earnings. Never use "yield", "ROI", or language that implies securities.',
+    prefer: 'MetaMask Rewards (product), rewards (generic)',
+    avoid: 'yield, ROI (for staking/network earnings)',
+    tags: ['products','finance'],
+  },
+  {
+    term: 'Secret Recovery Phrase',
+    definition: 'Always title-cased — a deliberate exception to our sentence-case rule, to signal critical importance. Never abbreviate to SRP in the product. Always spell it out in full.',
+    prefer: 'Secret Recovery Phrase',
+    avoid: 'SRP (in product), seed phrase, recovery phrase, mnemonic',
+    tags: ['security','critical','terms'],
+  },
+  {
+    term: 'smart account',
+    definition: 'How we refer to what is more formally known as a smart contract account.',
+    prefer: 'smart account',
+    avoid: 'smart contract account',
+    tags: ['terms','web3'],
+  },
+  {
+    term: 'Snaps',
+    definition: '<strong>MetaMask Snaps</strong> or <strong>Snaps</strong> = the platform (singular proper noun, always capitalized). Spell it out in full on first mention per page/flow (IP/legal). <strong>A Snap</strong> or <strong>multiple Snaps</strong> = the individual programs (can be singular or plural).',
+    prefer: 'MetaMask Snaps (first mention), Snaps (subsequent)',
+    avoid: 'snaps (lowercase), SNAPS',
+    tags: ['products','snaps'],
+  },
+  {
+    term: 'spending cap',
+    definition: 'The amount a smart contract is allowed to spend from your wallet. Use "spending cap" instead of "token allowance."',
+    prefer: 'spending cap',
+    avoid: 'token allowance',
+    tags: ['defi','terms'],
+  },
+  {
+    term: 'sync',
+    definition: 'Syncing suggests real-time updates across devices. Use for settings, preferences, accounts. Aligns with Apple (iCloud sync) and other platform standards.',
+    prefer: 'sync',
+    avoid: '',
+    tags: ['terms','features'],
+  },
+  {
+    term: 'tokens vs. coins',
+    definition: 'When referring to crypto assets in the product, use <strong>tokens</strong> instead of coins. While technically different, they\'re often used interchangeably — we opt for what\'s most understood by our general audience.',
+    prefer: 'tokens',
+    avoid: 'coins (in most UI contexts)',
+    tags: ['finance','terms'],
+  },
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+
+let strings = [];
+let terms = [];
+let view = 'grid';
+let libSearch = '';
+let catFilter = 'all';
+let statusFilter = 'all';
+let editingId = null;
+let detailId = null;
+let termEditingId = null;
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE);
+    strings = raw ? JSON.parse(raw) : null;
+    if (!strings || !strings.length) {
+      strings = SEED_STRINGS.map(s => ({...s}));
+      save();
+    }
+  } catch(e) { strings = SEED_STRINGS.map(s => ({...s})); }
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(strings)); }
+function addString(data) {
+  strings.unshift({id: crypto.randomUUID(), ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()});
+  save();
+}
+function updateString(id, data) {
+  const i = strings.findIndex(s => s.id === id);
+  if (i >= 0) { strings[i] = {...strings[i], ...data, updatedAt: new Date().toISOString()}; save(); }
+}
+function removeString(id) { strings = strings.filter(s => s.id !== id); save(); }
+
+// ── TERM STORAGE ─────────────────────────────────────────────────────────────
+
+function loadTerms() {
+  try {
+    const raw = localStorage.getItem(TERM_STORE);
+    terms = raw ? JSON.parse(raw) : null;
+    if (!terms || !terms.length) {
+      terms = SEED_TERMS.map(t => ({...t, id: t.id || crypto.randomUUID()}));
+      saveTerms();
+    }
+  } catch(e) { terms = SEED_TERMS.map(t => ({...t, id: t.id || crypto.randomUUID()})); }
+}
+function saveTerms() { localStorage.setItem(TERM_STORE, JSON.stringify(terms)); }
+function addTerm(data) { terms.unshift({id: crypto.randomUUID(), ...data}); saveTerms(); }
+function updateTerm(id, data) { const i = terms.findIndex(t => t.id === id); if (i >= 0) { terms[i] = {...terms[i], ...data}; saveTerms(); } }
+function removeTerm(id) { terms = terms.filter(t => t.id !== id); saveTerms(); }
+
+// ── FILTERING ────────────────────────────────────────────────────────────────
+
+function filtered() {
+  const q = libSearch.toLowerCase();
+  return strings.filter(s => {
+    const matchCat = catFilter === 'all' || s.category === catFilter;
+    const matchStatus = statusFilter === 'all' || s.status === statusFilter;
+    const matchQ = !q || [s.string, s.description, s.category, s.context, s.engKey, (s.tags||[]).join(' '), (s.avoid||[]).join(' '), s.notes].join(' ').toLowerCase().includes(q);
+    return matchCat && matchStatus && matchQ;
+  });
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('searchResults').classList.remove('active');
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.section === id);
+  });
+  document.getElementById('globalSearch').value = '';
+  if (id === 'strings') renderLib();
+}
+
+// ── GRAMMAR RULES RENDER ─────────────────────────────────────────────────────
+
+function renderGrammar() {
+  const container = document.getElementById('grammarRules');
+  container.innerHTML = GRAMMAR_RULES.map(rule => {
+    const exHtml = (rule.examples || []).map(ex => {
+      const dos = Array.isArray(ex) ? ex[0] : ex;
+      const donts = Array.isArray(ex) ? ex[1] : null;
+      return `<div class="examples-grid">
+        <div class="ex-do"><div class="ex-label">✅ Do</div><div class="ex-text">${dos}</div></div>
+        ${donts ? `<div class="ex-dont"><div class="ex-label">⛔ Don't</div><div class="ex-text">${donts}</div></div>` : ''}
+      </div>`;
+    }).join('');
+    const tipHtml = rule.tip ? `<div class="tip">💡 ${rule.tip}</div>` : '';
+    return `<div class="rule-card" data-rule-id="${rule.id}">
+      <div class="rule-card-header" onclick="toggleRule(this)">
+        <h3>${rule.title}</h3>
+        <span class="toggle">⌄</span>
+      </div>
+      <div class="rule-card-body">
+        <p>${rule.body}</p>
+        ${exHtml}${tipHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRule(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+// ── TERMINOLOGY RENDER ───────────────────────────────────────────────────────
+
+function renderTerms(query) {
+  const q = (query || '').toLowerCase();
+  const list = q ? terms.filter(t =>
+    t.term.toLowerCase().includes(q) ||
+    t.definition.toLowerCase().includes(q) ||
+    (t.prefer||'').toLowerCase().includes(q) ||
+    (t.avoid||'').toLowerCase().includes(q)
+  ) : terms;
+
+  document.getElementById('termStats').textContent = `${list.length} of ${terms.length} terms`;
+
+  const container = document.getElementById('termList');
+  if (!list.length) {
+    container.innerHTML = '<p class="no-results">No terms found.</p>';
+    return;
+  }
+  container.innerHTML = list.map(t => {
+    const hi = (str) => q ? (str||'').replace(new RegExp(`(${q})`, 'gi'), '<mark>$1</mark>') : (str||'');
+    return `<div class="term-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div class="term-word">${hi(t.term)}</div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-outline btn-sm" data-term-edit="${t.id}">Edit</button>
+          <button class="btn btn-sm" data-term-delete="${t.id}" style="background:var(--red);color:#fff">Delete</button>
+        </div>
+      </div>
+      <div class="term-def">${hi(t.definition)}</div>
+      ${t.prefer ? `<div class="term-prefer">✅ Use: <span style="color:#065F46">${hi(t.prefer)}</span></div>` : ''}
+      ${t.avoid ? `<div class="term-avoid">⛔ Avoid: ${hi(t.avoid)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── STRING LIBRARY RENDER ─────────────────────────────────────────────────────
+
+function populateCatSelect() {
+  const cats = ['all', ...CATS, ...strings.map(s => s.category).filter(c => !CATS.includes(c))].filter((v,i,a) => a.indexOf(v) === i);
+  const sel = document.getElementById('libCat');
+  const current = sel.value;
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c === 'all' ? 'All categories' : c}</option>`).join('');
+  sel.value = cats.includes(current) ? current : 'all';
+}
+
+function renderLib() {
+  populateCatSelect();
+  const list = filtered();
+  const total = strings.length;
+  const approved = strings.filter(s => s.status === 'approved').length;
+  document.getElementById('libStats').textContent = `${list.length} of ${total} strings — ${approved} approved`;
+  const container = document.getElementById('libCards');
+  if (!list.length) { container.innerHTML = '<p class="no-results">No strings match your filters.</p>'; return; }
+  if (view === 'grid') {
+    container.innerHTML = `<div class="strings-grid">${list.map(s => stringCard(s)).join('')}</div>`;
+  } else {
+    container.innerHTML = `<div class="strings-list">${list.map(s => stringRow(s)).join('')}</div>`;
+  }
+}
+
+function badgeHtml(status) {
+  const cls = {approved:'badge-approved', draft:'badge-draft', deprecated:'badge-deprecated'}[status] || 'badge-draft';
+  return `<span class="badge ${cls}">${status}</span>`;
+}
+
+function stringCard(s) {
+  return `<div class="string-card" data-id="${s.id}" data-action="detail">
+    <div class="sc-cat">${s.category}</div>
+    <div class="sc-string">${esc(s.string)}</div>
+    <div class="sc-desc">${esc((s.description||'').slice(0, 80))}${(s.description||'').length > 80 ? '…' : ''}</div>
+    <div class="sc-footer">
+      ${badgeHtml(s.status)}
+      <button class="copy-btn" data-copy="${esc(s.string)}" title="Copy string">⎘</button>
+    </div>
+  </div>`;
+}
+
+function stringRow(s) {
+  return `<div class="string-row" data-id="${s.id}" data-action="detail">
+    <div class="sr-string">${esc(s.string)}</div>
+    <div class="sr-cat">${s.category}</div>
+    <div class="sr-desc">${esc((s.description||'').slice(0, 60))}${(s.description||'').length > 60 ? '…' : ''}</div>
+    ${badgeHtml(s.status)}
+  </div>`;
+}
+
+function esc(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── DETAIL MODAL ──────────────────────────────────────────────────────────────
+
+function openDetail(id) {
+  const s = strings.find(x => x.id === id);
+  if (!s) return;
+  detailId = id;
+  document.getElementById('detailCat').textContent = s.category;
+  const tags = (s.tags||[]).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const avoids = (s.avoid||[]).map(t => `<span class="tag avoid-tag">${esc(t)}</span>`).join('');
+  const examples = (s.examples||[]).map(e => `<li style="margin-bottom:4px">${esc(e)}</li>`).join('');
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-string">${esc(s.string)}</div>
+    <div class="detail-meta">
+      ${badgeHtml(s.status)}
+      ${s.engKey ? `<span class="tag" style="font-family:monospace;font-size:11px">${esc(s.engKey)}</span>` : ''}
+      ${s.approvedDate ? `<span style="font-size:12px;color:var(--muted)">Approved ${s.approvedDate}</span>` : ''}
+    </div>
+    ${s.description ? `<div class="detail-section"><h4>When to use</h4><p>${esc(s.description)}</p></div>` : ''}
+    ${s.context ? `<div class="detail-section"><h4>Where it appears</h4><p>${esc(s.context)}</p></div>` : ''}
+    ${avoids ? `<div class="detail-section"><h4>Avoid instead of</h4><div class="tags-list">${avoids}</div></div>` : ''}
+    ${examples ? `<div class="detail-section"><h4>Examples</h4><ul style="margin-left:16px;color:var(--mid);font-size:14px;line-height:1.8">${examples}</ul></div>` : ''}
+    ${tags ? `<div class="detail-section"><h4>Tags</h4><div class="tags-list">${tags}</div></div>` : ''}
+    ${s.notes ? `<div class="detail-section"><h4>Notes</h4><p style="font-size:13px">${esc(s.notes)}</p></div>` : ''}
+    ${s.replacedBy ? `<div class="detail-section"><h4>Replaced by</h4><p>${esc(s.replacedBy)}</p></div>` : ''}
+    <div style="font-size:11px;color:var(--muted);margin-top:16px">Updated ${new Date(s.updatedAt).toLocaleDateString()}</div>
+  `;
+  document.getElementById('detailFooter').innerHTML = `
+    <button class="btn btn-outline btn-sm" data-action="copy-string">Copy string</button>
+    ${s.engKey ? `<button class="btn btn-outline btn-sm" data-action="copy-key">Copy eng key</button>` : ''}
+    <button class="btn btn-outline btn-sm" data-action="edit">Edit</button>
+    <button class="btn btn-sm" data-action="delete" style="background:var(--red);color:#fff">Delete</button>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetail() { document.getElementById('detailModal').classList.remove('open'); detailId = null; }
+
+// ── FORM MODAL ────────────────────────────────────────────────────────────────
+
+function populateFormCats() {
+  const cats = [...CATS, ...strings.map(s => s.category).filter(c => !CATS.includes(c))].filter((v,i,a) => a.indexOf(v) === i);
+  document.getElementById('fCategory').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function openAdd() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Add string';
+  populateFormCats();
+  ['fString','fDescription','fContext','fEngKey','fTags','fAvoid','fExamples','fApprovedBy','fApprovedDate','fNotes','fReplacedBy'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('fStatus').value = 'approved';
+  document.getElementById('fApprovedBy').value = 'Content Design';
+  document.getElementById('fApprovedDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('formModal').classList.add('open');
+  setTimeout(() => document.getElementById('fString').focus(), 50);
+}
+
+function openEdit(id) {
+  const s = strings.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  populateFormCats();
+  document.getElementById('formTitle').textContent = 'Edit string';
+  document.getElementById('fString').value = s.string || '';
+  document.getElementById('fCategory').value = s.category || CATS[0];
+  document.getElementById('fStatus').value = s.status || 'approved';
+  document.getElementById('fDescription').value = s.description || '';
+  document.getElementById('fContext').value = s.context || '';
+  document.getElementById('fEngKey').value = s.engKey || '';
+  document.getElementById('fTags').value = (s.tags||[]).join(', ');
+  document.getElementById('fAvoid').value = (s.avoid||[]).join(', ');
+  document.getElementById('fExamples').value = (s.examples||[]).join(', ');
+  document.getElementById('fApprovedBy').value = s.approvedBy || '';
+  document.getElementById('fApprovedDate').value = s.approvedDate || '';
+  document.getElementById('fNotes').value = s.notes || '';
+  document.getElementById('fReplacedBy').value = s.replacedBy || '';
+  document.getElementById('formModal').classList.add('open');
+  setTimeout(() => document.getElementById('fString').focus(), 50);
+}
+
+function closeForm() { document.getElementById('formModal').classList.remove('open'); editingId = null; }
+
+// ── TERM FORM ─────────────────────────────────────────────────────────────────
+
+function openAddTerm() {
+  termEditingId = null;
+  document.getElementById('termFormTitle').textContent = 'Add term';
+  ['tTerm','tDefinition','tPrefer','tAvoid','tTags'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('termModal').classList.add('open');
+  setTimeout(() => document.getElementById('tTerm').focus(), 50);
+}
+
+function openEditTerm(id) {
+  const t = terms.find(x => x.id === id);
+  if (!t) return;
+  termEditingId = id;
+  document.getElementById('termFormTitle').textContent = 'Edit term';
+  document.getElementById('tTerm').value = t.term || '';
+  document.getElementById('tDefinition').value = (t.definition || '').replace(/<[^>]+>/g, '');
+  document.getElementById('tPrefer').value = t.prefer || '';
+  document.getElementById('tAvoid').value = t.avoid || '';
+  document.getElementById('tTags').value = (t.tags || []).join(', ');
+  document.getElementById('termModal').classList.add('open');
+  setTimeout(() => document.getElementById('tTerm').focus(), 50);
+}
+
+function closeTermForm() { document.getElementById('termModal').classList.remove('open'); termEditingId = null; }
+
+function saveTermForm() {
+  const term = document.getElementById('tTerm').value.trim();
+  const definition = document.getElementById('tDefinition').value.trim();
+  if (!term || !definition) { alert('Term and definition are required.'); return; }
+  const data = {
+    term,
+    definition,
+    prefer: document.getElementById('tPrefer').value.trim(),
+    avoid: document.getElementById('tAvoid').value.trim(),
+    tags: document.getElementById('tTags').value.split(',').map(t => t.trim()).filter(Boolean),
+  };
+  if (termEditingId) updateTerm(termEditingId, data);
+  else addTerm(data);
+  closeTermForm();
+  renderTerms(document.getElementById('termSearch').value);
+  toast(termEditingId ? 'Term updated' : 'Term added');
+}
+
+function saveForm() {
+  const str = document.getElementById('fString').value.trim();
+  if (!str) { alert('String is required.'); return; }
+  const data = {
+    string: str,
+    category: document.getElementById('fCategory').value,
+    status: document.getElementById('fStatus').value,
+    description: document.getElementById('fDescription').value.trim(),
+    context: document.getElementById('fContext').value.trim(),
+    engKey: document.getElementById('fEngKey').value.trim(),
+    tags: document.getElementById('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    avoid: document.getElementById('fAvoid').value.split(',').map(t=>t.trim()).filter(Boolean),
+    examples: document.getElementById('fExamples').value.split(',').map(t=>t.trim()).filter(Boolean),
+    approvedBy: document.getElementById('fApprovedBy').value.trim(),
+    approvedDate: document.getElementById('fApprovedDate').value,
+    notes: document.getElementById('fNotes').value.trim(),
+    replacedBy: document.getElementById('fReplacedBy').value.trim(),
+  };
+  if (editingId) updateString(editingId, data);
+  else addString(data);
+  closeForm();
+  renderLib();
+  toast(editingId ? 'String updated' : 'String added');
+}
+
+// ── GLOBAL SEARCH ─────────────────────────────────────────────────────────────
+
+function doGlobalSearch(q) {
+  if (!q || q.length < 2) {
+    document.getElementById('searchResults').classList.remove('active');
+    document.querySelectorAll('.section').forEach(s => {
+      if (s.id === 'sec-home') s.classList.add('active');
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.section === 'home'));
+    return;
+  }
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('searchResults').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('searchQuery').textContent = q;
+
+  const ql = q.toLowerCase();
+  const esc2 = str => (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const hi = str => esc2(str).replace(new RegExp(`(${esc2(q)})`, 'gi'), '<mark>$1</mark>');
+  let html = '';
+
+  // Strings
+  const sHits = strings.filter(s =>
+    [s.string, s.description, s.category, s.notes, (s.tags||[]).join(' '), (s.avoid||[]).join(' ')].join(' ').toLowerCase().includes(ql)
+  );
+  if (sHits.length) {
+    html += `<div class="search-result-group"><h3>String Library (${sHits.length})</h3>`;
+    html += sHits.slice(0,10).map(s => `<div class="search-hit" data-goto-string="${s.id}">
+      <div class="hit-title">${hi(s.string)} ${badgeHtml(s.status)}</div>
+      <div class="hit-body">${hi((s.description||'').slice(0,100))}</div>
+    </div>`).join('');
+    html += '</div>';
+  }
+
+  // Terms
+  const tHits = terms.filter(t =>
+    [t.term, t.definition, t.prefer, t.avoid].join(' ').toLowerCase().includes(ql)
+  );
+  if (tHits.length) {
+    html += `<div class="search-result-group"><h3>Terminology (${tHits.length})</h3>`;
+    html += tHits.slice(0,6).map(t => `<div class="search-hit" data-goto-term="${encodeURIComponent(t.term)}">
+      <div class="hit-title">${hi(t.term)}</div>
+      <div class="hit-body">${hi(t.definition.replace(/<[^>]+>/g,'').slice(0,100))}</div>
+    </div>`).join('');
+    html += '</div>';
+  }
+
+  // Grammar
+  const gHits = GRAMMAR_RULES.filter(r =>
+    [r.title, r.body, r.tip||''].join(' ').toLowerCase().includes(ql)
+  );
+  if (gHits.length) {
+    html += `<div class="search-result-group"><h3>Grammar &amp; Style (${gHits.length})</h3>`;
+    html += gHits.slice(0,6).map(r => `<div class="search-hit" data-goto-rule="${r.id}">
+      <div class="hit-title">${hi(r.title)}</div>
+      <div class="hit-body">${hi(r.body.replace(/<[^>]+>/g,'').slice(0,100))}</div>
+    </div>`).join('');
+    html += '</div>';
+  }
+
+  if (!html) html = `<p class="no-results">No results found for "<strong>${esc2(q)}</strong>".</p>`;
+  document.getElementById('searchOutput').innerHTML = html;
+}
+
+// ── CLIPBOARD ────────────────────────────────────────────────────────────────
+
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast('Copied!')).catch(() => fallbackClip(text));
+  } else { fallbackClip(text); }
+}
+function fallbackClip(text) {
+  const t = document.createElement('textarea');
+  t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); toast('Copied!'); } catch(e) { toast('Copy failed'); }
+  document.body.removeChild(t);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ── EVENT DELEGATION ─────────────────────────────────────────────────────────
+
+document.getElementById('main').addEventListener('click', e => {
+  // Copy button on cards
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) { e.stopPropagation(); copyText(copyBtn.dataset.copy); return; }
+
+  // String card/row → detail
+  const card = e.target.closest('[data-action="detail"]');
+  if (card) { showSection('strings'); openDetail(card.dataset.id); return; }
+
+  // Home quick links
+  const hl = e.target.closest('[data-goto]');
+  if (hl) { showSection(hl.dataset.goto); return; }
+});
+
+document.getElementById('searchOutput').addEventListener('click', e => {
+  const hit = e.target.closest('.search-hit');
+  if (!hit) return;
+  if (hit.dataset.gotoString) { showSection('strings'); openDetail(hit.dataset.gotoString); }
+  if (hit.dataset.gotoTerm) { showSection('terminology'); document.getElementById('termSearch').value = decodeURIComponent(hit.dataset.gotoTerm); renderTerms(decodeURIComponent(hit.dataset.gotoTerm)); }
+  if (hit.dataset.gotoRule) {
+    showSection('grammar');
+    setTimeout(() => {
+      const card = document.querySelector(`[data-rule-id="${hit.dataset.gotoRule}"]`);
+      if (card) { card.scrollIntoView({behavior:'smooth',block:'center'}); const hdr = card.querySelector('.rule-card-header'); if (!hdr.classList.contains('open')) hdr.click(); }
+    }, 100);
+  }
+});
+
+// Detail modal footer actions
+document.getElementById('detailFooter').addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const s = strings.find(x => x.id === detailId);
+  if (action === 'copy-string' && s) { copyText(s.string); }
+  if (action === 'copy-key' && s) { copyText(s.engKey); }
+  if (action === 'edit') { closeDetail(); openEdit(detailId); }
+  if (action === 'delete') {
+    if (confirm(`Delete "${s ? s.string : ''}"? This cannot be undone.`)) {
+      removeString(detailId); closeDetail(); renderLib(); toast('String deleted');
+    }
+  }
+});
+
+// Nav
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => showSection(item.dataset.section));
+});
+
+// Lib toolbar
+document.getElementById('addStringBtn').onclick = () => { showSection('strings'); openAdd(); };
+document.getElementById('libSearch').oninput = e => { libSearch = e.target.value; renderLib(); };
+document.getElementById('libCat').onchange = e => { catFilter = e.target.value; renderLib(); };
+document.getElementById('libStatus').onchange = e => { statusFilter = e.target.value; renderLib(); };
+document.getElementById('viewGrid').onclick = () => { view = 'grid'; document.getElementById('viewGrid').classList.add('active'); document.getElementById('viewList').classList.remove('active'); renderLib(); };
+document.getElementById('viewList').onclick = () => { view = 'list'; document.getElementById('viewList').classList.add('active'); document.getElementById('viewGrid').classList.remove('active'); renderLib(); };
+
+// Export
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(strings, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `mm-strings-${new Date().toISOString().slice(0,10)}.json`; a.click();
+};
+
+// Import
+document.getElementById('importBtn').onclick = () => document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error('Not an array');
+      const existing = new Set(strings.map(s => s.id));
+      let added = 0, skipped = 0;
+      imported.forEach(s => {
+        if (!s.string) return;
+        if (s.id && existing.has(s.id)) { skipped++; return; }
+        if (!s.id) s.id = crypto.randomUUID();
+        if (!s.createdAt) s.createdAt = new Date().toISOString();
+        if (!s.updatedAt) s.updatedAt = new Date().toISOString();
+        strings.push(s); added++;
+      });
+      save(); renderLib();
+      toast(`Imported ${added} string${added !== 1 ? 's' : ''}${skipped ? `, ${skipped} skipped` : ''}`);
+    } catch(err) { alert('Invalid JSON file. ' + err.message); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+};
+
+// Form modal buttons
+document.getElementById('formSave').onclick = saveForm;
+document.getElementById('formCancel').onclick = closeForm;
+document.getElementById('formClose').onclick = closeForm;
+document.getElementById('detailClose').onclick = closeDetail;
+
+// Terminology
+document.getElementById('termSearch').oninput = e => renderTerms(e.target.value);
+document.getElementById('addTermBtn').onclick = openAddTerm;
+document.getElementById('termFormSave').onclick = saveTermForm;
+document.getElementById('termFormCancel').onclick = closeTermForm;
+document.getElementById('termFormClose').onclick = closeTermForm;
+document.getElementById('termModal').addEventListener('click', e => { if (e.target === document.getElementById('termModal')) closeTermForm(); });
+
+document.getElementById('termList').addEventListener('click', e => {
+  const editBtn = e.target.closest('[data-term-edit]');
+  if (editBtn) { openEditTerm(editBtn.dataset.termEdit); return; }
+  const delBtn = e.target.closest('[data-term-delete]');
+  if (delBtn) {
+    const t = terms.find(x => x.id === delBtn.dataset.termDelete);
+    if (t && confirm(`Delete "${t.term}"? This cannot be undone.`)) {
+      removeTerm(delBtn.dataset.termDelete);
+      renderTerms(document.getElementById('termSearch').value);
+      toast('Term deleted');
+    }
+  }
+});
+
+// Global search
+document.getElementById('globalSearch').oninput = e => doGlobalSearch(e.target.value.trim());
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeForm(); closeDetail(); closeTermForm(); }
+  if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault();
+    const sec = document.querySelector('.section.active');
+    if (sec && sec.id === 'sec-strings') {
+      document.getElementById('libSearch').focus();
+    } else {
+      document.getElementById('globalSearch').focus();
+    }
+  }
+});
+
+// Close modals on overlay click
+document.getElementById('formModal').addEventListener('click', e => { if (e.target === document.getElementById('formModal')) closeForm(); });
+document.getElementById('detailModal').addEventListener('click', e => { if (e.target === document.getElementById('detailModal')) closeDetail(); });
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+
+load();
+loadTerms();
+renderGrammar();
+renderTerms();
+renderLib();
+
+</script>
+</body>
+</html>
